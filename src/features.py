@@ -32,3 +32,20 @@ def normalize_mfcc(mfcc):
         norm=2,
         axis=0
     )
+
+# Calculate mean feature vector across all frames
+def average_features(features):
+    return np.mean(features, axis=1)
+
+
+# Extract chromagram features
+def extract_chroma(signal, sr):
+    return librosa.feature.chroma_stft(
+        y=signal,
+        sr=sr,
+        n_fft=1024,
+        hop_length=HOP_LENGTH,
+        n_chroma=12,
+        window=WINDOW,
+        norm=2
+    )
