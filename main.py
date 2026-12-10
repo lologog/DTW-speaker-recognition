@@ -1,8 +1,11 @@
 from pathlib import Path
 from collections import Counter
 
+import numpy as np
+
 from src.audio import discover_recordings, load_audio
 from src.features import extract_mfcc, normalize_mfcc
+from src.dtw import calculate_distance_matrix
 
 
 # Directory paths
@@ -64,6 +67,24 @@ def print_mfcc_info(features, labels):
     print(f"Number of labels: {len(labels)}")
 
 
+# Display DTW distance matrix information
+def print_dtw_info(distance_matrix):
+    print("\nDTW information:")
+    print(f"Distance matrix shape: {distance_matrix.shape}")
+    print(f"Minimum distance: {distance_matrix.min():.4f}")
+    print(f"Maximum distance: {distance_matrix.max():.4f}")
+
+    print(
+        f"Symmetric matrix: "
+        f"{np.allclose(distance_matrix, distance_matrix.T)}"
+    )
+
+    print(
+        f"Zero diagonal: "
+        f"{np.allclose(np.diag(distance_matrix), 0)}"
+    )
+
+
 def main():
     # Create results directory
     RESULTS_DIR.mkdir(exist_ok=True)
@@ -77,8 +98,26 @@ def main():
     # Extract and normalize MFCC features
     features, labels = process_recordings(recordings)
 
-    # Display MFCC information
     print_mfcc_info(features, labels)
+
+    # Calculate pairwise DTW distances
+    distance_matrix = calculate_distance_matrix(features)
+
+    # Display DTW information
+    print_dtw_info(distance_matrix)
+
+    # Save distance matrix and labels
+    np.save(
+        RESULTS_DIR / "dtw_distance_matrix.npy",
+        distance_matrix
+    )
+
+    np.save(
+        RESULTS_DIR / "labels.npy",
+        np.array(labels)
+    )
+
+    print("\nDTW results saved successfully.")
 
 
 if __name__ == "__main__":
