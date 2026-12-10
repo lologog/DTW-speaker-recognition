@@ -6,6 +6,11 @@ import numpy as np
 from src.audio import discover_recordings, load_audio
 from src.features import extract_mfcc, normalize_mfcc
 from src.dtw import calculate_distance_matrix
+from src.visualization import plot_distance_matrix
+from src.classification import main as run_classification
+from src.evaluation import main as run_evaluation
+from src.experiments import main as run_experiments
+from src.summary import main as run_summary
 
 
 # Directory paths
@@ -85,7 +90,26 @@ def print_dtw_info(distance_matrix):
     )
 
 
+# Save DTW results and speaker labels
+def save_dtw_results(distance_matrix, labels):
+    np.save(
+        RESULTS_DIR / "dtw_distance_matrix.npy",
+        distance_matrix
+    )
+
+    np.save(
+        RESULTS_DIR / "labels.npy",
+        np.array(labels)
+    )
+
+    print("\nDTW results saved successfully.")
+
+
 def main():
+    print("=" * 60)
+    print("DTW SPEAKER RECOGNITION")
+    print("=" * 60)
+
     # Create results directory
     RESULTS_DIR.mkdir(exist_ok=True)
 
@@ -107,17 +131,48 @@ def main():
     print_dtw_info(distance_matrix)
 
     # Save distance matrix and labels
-    np.save(
-        RESULTS_DIR / "dtw_distance_matrix.npy",
-        distance_matrix
+    save_dtw_results(distance_matrix, labels)
+
+    # Perform speaker classification
+    print("\n" + "=" * 60)
+    print("SPEAKER CLASSIFICATION")
+    print("=" * 60)
+
+    run_classification()
+
+    # Evaluate classification results
+    print("\n" + "=" * 60)
+    print("CLASSIFICATION EVALUATION")
+    print("=" * 60)
+
+    run_evaluation()
+
+    # Perform additional experiments
+    print("\n" + "=" * 60)
+    print("ADDITIONAL EXPERIMENTS")
+    print("=" * 60)
+
+    run_experiments()
+
+    # Visualize DTW distance matrix
+    print("\n" + "=" * 60)
+    print("RESULTS VISUALIZATION")
+    print("=" * 60)
+
+    plot_distance_matrix(
+        distance_matrix,
+        labels,
+        RESULTS_DIR / "dtw_distance_matrix.png"
     )
 
-    np.save(
-        RESULTS_DIR / "labels.npy",
-        np.array(labels)
-    )
+    # Visualize classification summary
+    run_summary()
 
-    print("\nDTW results saved successfully.")
+    # Display completion message
+    print("\n" + "=" * 60)
+    print("ALL EXPERIMENTS COMPLETED SUCCESSFULLY")
+    print(f"Results directory: {RESULTS_DIR.resolve()}")
+    print("=" * 60)
 
 
 if __name__ == "__main__":
